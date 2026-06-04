@@ -1,0 +1,283 @@
+{
+  "n_rows": 192,
+  "grok_by_gate_condition": {
+    "ft_ablate_needed/AND": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 250.0
+    },
+    "ft_ablate_other/AND": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 250.0
+    },
+    "ft_ablate_random/AND": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 250.0
+    },
+    "ft_full/AND": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 250.0
+    },
+    "ft_ablate_needed/OR": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 250.0
+    },
+    "ft_ablate_other/OR": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 250.0
+    },
+    "ft_ablate_random/OR": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 250.0
+    },
+    "ft_full/OR": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 250.0
+    },
+    "ft_ablate_needed/XOR": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 1125.0
+    },
+    "ft_ablate_other/XOR": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 750.0
+    },
+    "ft_ablate_other_k10/XOR": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 750.0
+    },
+    "ft_ablate_other_k21/XOR": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 750.0
+    },
+    "ft_ablate_other_k63/XOR": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 750.0
+    },
+    "ft_ablate_random/XOR": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 750.0
+    },
+    "ft_full/XOR": {
+      "n": 12,
+      "k_grok": 12,
+      "frac": 1.0,
+      "ci_95": [
+        0.7575,
+        1
+      ],
+      "median_tau": 750.0
+    },
+    "ft_scratch_matched/XOR": {
+      "n": 12,
+      "k_grok": 0,
+      "frac": 0.0,
+      "ci_95": [
+        0,
+        0.2425
+      ],
+      "median_tau": null
+    }
+  },
+  "key_xor_full_vs_ablate_other": {
+    "n_pairs": 1,
+    "both_grok": 1,
+    "both_fail": 0,
+    "a_only": 0,
+    "b_only": 0,
+    "mcnemar_p": 1.0,
+    "fisher": {
+      "ka": 1,
+      "na": 1,
+      "kb": 1,
+      "nb": 1,
+      "rate_a": 1.0,
+      "rate_b": 1.0,
+      "fisher_p": 1.0
+    }
+  },
+  "xor_other_vs_random": {
+    "n_pairs": 1,
+    "both_grok": 1,
+    "both_fail": 0,
+    "a_only": 0,
+    "b_only": 0,
+    "mcnemar_p": 1.0,
+    "fisher": {
+      "ka": 1,
+      "na": 1,
+      "kb": 1,
+      "nb": 1,
+      "rate_a": 1.0,
+      "rate_b": 1.0,
+      "fisher_p": 1.0
+    }
+  },
+  "AND_full_vs_ablate_other": {
+    "n_pairs": 1,
+    "both_grok": 1,
+    "both_fail": 0,
+    "a_only": 0,
+    "b_only": 0,
+    "mcnemar_p": 1.0,
+    "fisher": {
+      "ka": 1,
+      "na": 1,
+      "kb": 1,
+      "nb": 1,
+      "rate_a": 1.0,
+      "rate_b": 1.0,
+      "fisher_p": 1.0
+    }
+  },
+  "OR_full_vs_ablate_other": {
+    "n_pairs": 1,
+    "both_grok": 1,
+    "both_fail": 0,
+    "a_only": 0,
+    "b_only": 0,
+    "mcnemar_p": 1.0,
+    "fisher": {
+      "ka": 1,
+      "na": 1,
+      "kb": 1,
+      "nb": 1,
+      "rate_a": 1.0,
+      "rate_b": 1.0,
+      "fisher_p": 1.0
+    }
+  },
+  "contamination": {
+    "n_contaminated": 0,
+    "n_other_total": 72,
+    "contaminated_cells": []
+  },
+  "signal_energy_timing": {
+    "spearman_rho": 0.059,
+    "p": 0.4336,
+    "n": 180,
+    "note": "negative rho = higher energy \u2192 faster grokking (expected)"
+  },
+  "xor_ablation_sweep": {
+    "10": {
+      "n": 12,
+      "grok_rate": 1.0,
+      "median_tau": 750.0
+    },
+    "21": {
+      "n": 12,
+      "grok_rate": 1.0,
+      "median_tau": 750.0
+    },
+    "42": {
+      "n": 12,
+      "grok_rate": 1.0,
+      "median_tau": 750.0
+    },
+    "63": {
+      "n": 12,
+      "grok_rate": 1.0,
+      "median_tau": 750.0
+    }
+  },
+  "xor_scratch_vs_ablate_other": {
+    "scratch_grok_rate": 0.0,
+    "ablate_other_grok_rate": 1.0,
+    "fisher_p": 0.076923,
+    "interp": "if scratch>ablate_other: pretrained dead units actively harmful (representational interference); if scratch\u2248ablate_other: capacity reduction sufficient explanation"
+  },
+  "construction_depletion_full": {
+    "mean_delta_availP": 0.881,
+    "mean_delta_availQ": 0.293,
+    "n": 36,
+    "note": "positive delta = construction consumed prerequisite representation"
+  },
+  "verdict": "NULL: ft_ablate_other does not hurt XOR under finetune (gap=0.00). Global capacity constraint claim is not supported. Reframe paper to modular/holistic dichotomy without the capacity constraint claim.",
+  "evidence": [
+    "ft_full=1.00 vs ft_ablate_other=1.00 (gap=0.00, McNemar p=1.0000)",
+    "ft_ablate_random=1.00 vs ft_ablate_other=1.00 (random-other gap=0.00)"
+  ]
+}

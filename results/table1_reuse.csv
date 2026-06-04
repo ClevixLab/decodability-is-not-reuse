@@ -1,0 +1,10 @@
+gate,condition,k,n,frac
+AND,library_frozen,32,32,1.0
+AND,library_ablate_needed,0,32,0.0
+AND,library_ablate_other,25,32,0.781
+OR,library_frozen,32,32,1.0
+OR,library_ablate_needed,2,32,0.062
+OR,library_ablate_other,26,32,0.812
+XOR,library_frozen,0,32,0.0
+XOR,library_ablate_needed,0,32,0.0
+XOR,library_ablate_other,0,32,0.0

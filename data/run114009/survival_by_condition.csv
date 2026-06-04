@@ -1,0 +1,7 @@
+condition,median_delay,frac_grokked,ci_lo,ci_hi,n
+scratch,4000.0,0.639,3750.0,4500.0,36
+library_frozen,250.0,0.667,250.0,250.0,36
+library_finetune,250.0,1.0,250.0,250.0,36
+library_ablate_needed,inf,0.028,nan,nan,36
+library_ablate_other,750.0,0.583,500.0,1000.0,36
+library_irrelevant,6625.0,0.611,5000.0,7000.0,36

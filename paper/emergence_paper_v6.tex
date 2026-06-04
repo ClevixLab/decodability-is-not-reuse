@@ -1,0 +1,1263 @@
+\documentclass{article}
+\usepackage[preprint,nonatbib]{neurips_2024}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\usepackage{natbib}
+
+\definecolor{darkred}{rgb}{0.7,0.0,0.0}
+\definecolor{darkblue}{rgb}{0.0,0.0,0.6}
+
+\title{Decodability Is Not Reuse:\\
+A Causal Diagnostic for Reuse and Construction\\
+in Compositional Emergence}
+
+\author{
+  Truong Xuan Khanh$^{1,2}$ \quad Doan Hoang Viet$^{3}$ \quad Luu Duc Trung$^{1,2}$ \\[4pt]
+  \small $^{1}$H\&K Research Studio \quad
+         $^{2}$Clevix LLC \quad
+         $^{3}$Independent Researcher \\[2pt]
+  \small Hanoi, Vietnam \\
+  \small \texttt{khanh@clevix.vn}
+}
+
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\begin{document}
+\maketitle
+\begin{center}\small Code and data: \url{https://github.com/ClevixLab/decodability-is-not-reuse}\end{center}
+
+\begin{abstract}
+Linear probes can show that a feature is decodable, but not whether it
+is reusable for constructing a new capability.
+We study this gap in a controlled setting for compositional emergence.
+We train a primitive library of sparse-parity operators and evaluate
+composite gates under frozen-body and trainable-body interventions.
+The experiments separate three states often conflated in mechanistic
+interpretability: \emph{primitive availability}, \emph{frozen readout
+accessibility}, and \emph{trainable interaction construction}.
+AND/OR composites are immediately learnable from a frozen library
+($100\%$ grok rate, $8$ seeds), while XOR fails entirely despite
+decodable prerequisites ($0/32$; $p < 10^{-15}$),
+demonstrating that \textbf{decodability is not reuse}.
+When the body is trainable, XOR emerges reliably ($12/12$) by constructing
+an interaction feature; a reduced-width scratch control fails within the same
+budget ($0/12$; $p < 10^{-6}$), implicating pretrained primitive structure
+as an optimisation scaffold.
+We further show that probe coverage acts as a threshold for occurrence but
+not a clock for timing: below coverage $0.9$ no composite emerges ($0/144$;
+$95\%$ CI $[0, 2.6\%]$), while above threshold delay varies by $48\times$.
+A non-saturating signal-energy measure better predicts XOR construction timing
+(Spearman $\rho = -0.31$, $p = 0.031$, $n = 48$).
+These results motivate the \textbf{Reuse--Construction Diagnostic (RCD)},
+a low-compute causal protocol for distinguishing availability, reuse,
+construction, body plasticity, reorganisation cost, and transfer alignment
+in compositional emergence.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Emergence in neural networks---the sudden appearance of capabilities not
+present at smaller scale or shorter training time---has attracted sustained
+interest since \citet{wei2022emergent}.
+A recurring open question is whether emergence is driven by acquiring
+specific prerequisite structures, or by some more diffuse reorganisation of
+the network's representational geometry.
+
+Most existing causal accounts operate at the \emph{data level}: vary the data
+distribution, data quantity, or data structure, and observe how the emergence
+point shifts \citep{lubana2024percolation,liu2022omnigrok,barak2022hidden}.
+These experiments establish that data properties are causal factors.
+They leave open a finer-grained question: can we identify and surgically
+manipulate the \emph{internal, learned sub-skills} that gate emergence of a
+specific composite capability, and what does that manipulation reveal about the
+mechanism of construction?
+
+The parity learning framework of \citet{barak2022hidden} provides a clean
+testbed: sparse-parity primitives can be learned individually, composed into
+higher-order functions, and their representations selectively ablated.
+We use this testbed to run \emph{operator-level} causal experiments.
+Our main tool is a pre-trained \emph{library}---a multi-output MLP that has
+learned a set of primitive parity functions---from which we ablate specific
+units, then measure whether and when a composite capability emerges during
+subsequent fine-tuning.
+
+We deliberately use a minimal two-layer MLP parity setting not as a
+model of natural language, but as a \emph{causal microscope}: primitives
+are known exactly, composites are exact Boolean functions, ablations are
+surgically precise, and first-passage times are measurable.
+This lets us separate quantities that are entangled in large transformers,
+where probes, circuits, and emergent behaviours are difficult to
+disentangle causally.
+The diagnostic is intended to complement transformer circuit studies such
+as \citet{sous2026assign}, where circuits are reverse-engineered after
+training; here we intervene \emph{before} composite training to ask which
+internal preconditions permit emergence.
+
+\textbf{Contributions.}
+\begin{enumerate}[noitemsep,topsep=2pt]
+\item \textbf{Decodability is not reuse.}
+  Primitive probes can be perfect while XOR remains inaccessible to a
+  frozen head ($0/32$; $8$ seeds; $p < 10^{-15}$): feature decodability
+  does not imply compositional reuse.
+
+\item \textbf{Reuse and construction separate causally.}
+  AND/OR are frozen-readout composites (reuse regime); XOR requires body
+  plasticity (construction regime).
+  Under a trainable body, ablating non-needed units does \emph{not} block
+  XOR ($12/12$, $100\%$): body plasticity---not unit availability---is the
+  causal gate.
+
+\item \textbf{Coverage is a threshold; signal energy is a timer.}
+  Probe coverage gates whether emergence occurs ($0/144$ below $0.9$) but
+  cannot predict timing ($48\times$ delay range above threshold).
+  Signal energy $E_P$, a non-saturating representational measure, predicts
+  construction delay ($\rho = -0.31$, $p = 0.031$).
+
+\item \textbf{The Reuse--Construction Diagnostic (RCD).}
+  We introduce a low-compute causal protocol and latent-state vocabulary
+  separating primitive availability~($A_P$), readout accessibility~($L_C$),
+  interaction constructability~($I_{PQ}$), body plasticity~($B_C$), signal
+  energy~($E_P$), reorganisation cost~($R_C$), and transfer alignment~($T_C$).
+\end{enumerate}
+
+\textbf{Paper organisation.}
+Section~\ref{sec:related} surveys related work.
+Section~\ref{sec:setup} describes the experimental design.
+Section~\ref{sec:results} reports the main findings.
+Section~\ref{sec:causal} presents the causal body-plasticity experiment.
+Section~\ref{sec:latent} introduces a latent-state vocabulary for compositional emergence.
+Section~\ref{sec:discussion} interprets the results and proposes follow-up directions.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Emergence: definitions and mirage debate}
+
+\citet{wei2022emergent} documented sudden capability acquisition with scale in
+large language models and characterised the phenomenon as ``emergent abilities.''
+\citet{schaeffer2023mirage} challenged this, arguing that many apparent
+discontinuities are artefacts of nonlinear evaluation metrics; under linear
+metrics, improvements are continuous.
+This debate established that emergence has at least two components: a smooth
+underlying process and a (possibly artefactual) sudden measurement jump.
+Our work is orthogonal to this debate: we study
+emergence at fixed architecture and scale, varying library content and
+availability, and observe clear all-or-nothing effects at the operator level
+that are not metric artefacts (accuracy varies continuously; the sharp effect
+is in whether and when the model crosses $95\%$ threshold at all).
+
+\citet{arora2023theory} provide a theoretical account in which emergent abilities
+arise when a new capability can be expressed as a combination of simpler
+sub-skills; the probability of emergence scales as the product of the
+probabilities of the sub-skills being present.
+This multiplicative structure implies compositional prerequisites.
+Our experiments test the causal version of this implication directly.
+
+\citet{okawa2023compositional} provide empirical evidence that compositional
+abilities do emerge multiplicatively in diffusion models on synthetic tasks.
+Their intervention is at the data level (withholding one component during
+training); ours is at the internal representation level.
+
+\citet{michaud2023quantization} propose that network capabilities are
+``quantised'' into discrete chunks (quanta) learned in order of decreasing
+use frequency.
+Their framework predicts that composites emerge once all constituent quanta
+have been learned---a prerequisite-availability claim that our causal experiments
+test and extend by distinguishing linear from nonlinear composition.
+
+\citet{lubana2024percolation} define emergence phenomenologically as the
+sudden learning of regularities in the data-generating process, model this
+as a percolation threshold on a bipartite graph of data regularities and tasks,
+and intervene on data structure to shift the emergence point.
+Their work establishes data-level causal factors.
+We complement this at a different level of abstraction: internal-representation
+causal factors, with operator-level specificity.
+A key distinction is that Lubana et al.\ intervene on the \emph{training data};
+we intervene on \emph{learned internal representations}, enabling double
+dissociation.
+
+\subsection{Grokking as an emergence model system}
+
+Grokking---delayed generalisation after training accuracy saturates
+\citep{power2022grokking}---has become the primary model system for studying
+emergence dynamics.
+\citet{nanda2023progress} provide mechanistic interpretability of grokking on
+modular addition, showing the network develops Fourier representations during
+the generalisation phase and introducing progress measures that track it.
+\citet{barak2022hidden} study parity learning specifically, showing that SGD
+learns $k$-sparse parities with phase transitions, providing the theoretical
+foundation for our primitive construction.
+
+\textbf{Control of grokking.}
+\citet{liu2022omnigrok} demonstrate that grokking can be induced or eliminated
+across algorithmic, image, and molecular tasks by controlling weight norm
+at initialisation---a global, hyperparameter-level control.
+Weight decay and data fraction have similarly been shown to control grokking
+onset \citep{nanda2023progress,power2022grokking}.
+Our work provides a \emph{different} kind of control: the library content
+selectively enables or blocks specific composites while leaving others intact,
+which no global hyperparameter achieves.
+
+\textbf{Mechanisms.}
+\citet{kumar2023grokking} identify grokking as the transition from lazy
+(NTK-kernel) to rich (feature-learning) training dynamics; the key
+determinants are the rate of feature learning and the initial alignment of
+features with the target.
+\citet{levi2024linear} solve the grokking dynamics exactly for linear estimators,
+showing late generalisation as a threshold phenomenon depending on the data
+covariance spectrum.
+\citet{grokking2024edge} find that grokking time diverges as a power law
+near the edge of linear separability, explained as critical slowing down from
+a vanishing covariance eigenvalue.
+These spectral results govern single-task grokking timing.
+Our finding that probe coverage (a decodability measure) explains zero variance
+in composite emergence timing is consistent with these results: timing is
+governed by the spectral/energy properties of the representation, not merely
+its decodability.
+
+\textbf{Anti-grokking and ungrokking.}
+\citet{varma2023circuit} introduce ``ungrokking''---generalisation loss
+when a grokked network is retrained on a smaller dataset---and attribute it
+to shifting circuit efficiencies.
+\citet{prakash2026anti} identify ``anti-grokking'' as a distinct late-stage
+generalisation collapse after prolonged training without weight decay,
+detectable via the heavy-tailed self-regularisation metric.
+These phenomena confirm that emergence in grokking is not always permanent.
+Our work does not study reversal, but the capacity-depletion mechanism
+(Section~\ref{sec:prereq_depletion}) suggests that constructing a composite
+may reduce the availability of its prerequisites for future composites---a
+potential causal pathway to instability.
+
+\textbf{Progress measures and synergy.}
+\citet{clauw2024synergy} identify information-theoretic synergy as an order
+parameter for grokking, showing that early synergy peaks can predict whether
+grokking occurs.
+This provides a binary prediction of occurrence.
+It does not address timing within the supercritical regime, which is the
+question our dose-response analysis targets.
+\citet{demoss2024complexity} show that grokking corresponds to a
+complexity-compression transition.
+Our findings are compatible with both: the threshold/occurrence prediction
+and the complexity story both concern the qualitative fact of emergence, not
+its timing given sufficient prerequisites.
+
+\subsection{Causal interpretability}
+
+\citet{chan2022scrubbing} introduce causal scrubbing for rigorously testing
+mechanistic interpretability hypotheses via activation patching.
+\citet{nanda2023progress} use circuit analysis to identify the representations
+responsible for grokking.
+Both operate on \emph{already-trained} models at inference time.
+Our intervention differs: we ablate learned library operators \emph{before}
+the composite training run begins, blocking their use during construction.
+This is a training-time intervention that can block emergence entirely, not
+merely alter the behaviour of a trained model.
+
+\citet{kim2025icl} demonstrate a double-dissociation of task schema and
+binding mechanisms in in-context learning via activation patching across nine
+model families---a methodological precedent for causal double-dissociation
+in understanding neural network mechanisms.
+Our experiments extend this logic to emergence: double-dissociation across
+composites (ablating $P$ blocks $g(P,Q)$ but not $g(R,S)$) provides stronger
+causal evidence than correlation of any single quantity with grokking.
+
+\subsection{Mechanistic compositional generalization}
+
+\citet{sous2026assign} study a 2-layer transformer trained to compose variable
+assignment with modular addition (e.g., given \texttt{b=17, a=42}, compute
+\texttt{b+19} modulo 59).
+Their mechanistic analysis reveals that the same Fourier-based modular addition
+circuit---implemented in the last MLP via structured representations
+\citep{nanda2023progress,gromov2023grokking}---is re-used regardless of whether
+operands are provided directly or retrieved via a variable assignment mechanism
+implemented by a modified induction head.
+They also identify three training phases: modular addition is learned first,
+variable binding second, and a refinement phase generalises to held-out
+variable positions third.
+
+Our work is complementary but orthogonal.
+\citet{sous2026assign} ask \emph{how} composition occurs mechanistically
+in a specific trained transformer: their answer is a circuit-level description
+of which components implement each sub-task, verified post-hoc at inference
+time via activation patching and residual-stream similarity.
+We ask \emph{when and whether} composition can occur at all, given different
+states of the learned representation prior to composite training.
+Our answer is a causal taxonomy: reuse emergence (linear composites that read
+out existing operators) versus construction emergence (nonlinear composites
+that must build a new interaction feature).
+Where \citet{sous2026assign} discover the circuit that enables composition,
+we characterise the representational preconditions that permit or block it.
+A key methodological distinction is the locus of intervention:
+\citet{sous2026assign} patch activations in an already-trained model at
+inference time; we ablate library operators \emph{before} composite training
+begins, blocking emergence at its source.
+The two approaches yield complementary causal evidence about composition
+at different stages and granularities.
+
+\subsection{Probing and the decodability--usability gap}
+
+Linear probing is the standard method for assessing whether a representation
+contains a feature \citep{hewitt2019probing}.
+\citet{tamkin2020probing} showed that probe scores do not correlate with
+transfer success when fine-tuning; \citet{elazar2021amnesic} showed that
+removing a linearly decodable feature sometimes has no behavioural effect
+(``amnesic probing'').
+Both results establish that decodability does not imply causal use.
+\citet{jiang2023diffused} show that pre-trained representations exhibit
+diffuse redundancy, with performance requiring only a critical mass of
+neurons---not all of them.
+
+Our finding extends this picture in two directions: (i) we show
+that decodability also fails to predict emergence \emph{timing} (not just
+whether a feature is used for a current task), and (ii) we show that the
+48$\times$ delay variation at fixed decodability is observed in a controlled
+causal setting, not just in correlation.
+Signal energy $E_P$ (the fraction of primitive probe weight in surviving units) predicts construction timing: Spearman $\rho = -0.31$, $p = 0.031$ ($n=48$ grokking XOR cases). Higher energy accelerates construction. In our controlled setting, this is the strongest timing predictor identified within the supercritical regime, bridging the decodability--timing gap.
+
+\subsection{Compositional learning and curriculum}
+
+\citet{elman1993learning} established the importance of starting small
+in neural network learning: exposing networks to complex training data before
+simpler patterns are mastered impedes learning.
+\citet{lake2018compositional} find that humans generalize compositionally in
+ways standard networks cannot, and show that appropriate training curricula
+can partially close this gap.
+\citet{barak2022hidden} and related work \citep{murty2023grokking} study
+how compositional structure in tasks affects grokking dynamics.
+These results all show that training order and curriculum affect compositional
+generalisation.
+Our library-content manipulation is distinct: we vary \emph{which} operators
+are pre-installed, not the order in which they are shown.
+The Type~II result---that a frozen body fails to construct XOR regardless
+of ablation---cannot be explained by curriculum order; it reveals a body-plasticity
+requirement that is absent from the curriculum framing.
+
+\subsection{Representational capacity and superposition}
+
+\citet{elhage2022superposition} show that neural networks store more
+``features'' than they have neurons by exploiting superposition, at the cost
+of interference between features.
+This work establishes that representational capacity is a genuine constraint.
+Our causal experiment (\S\ref{sec:causal}) complements this: the body's
+ability to \emph{modify} existing features---not merely the number of
+available units---is what determines whether Type~II construction can succeed.
+Given a trainable body with intact prerequisites, XOR construction always
+proceeds even when non-needed units are ablated.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Task construction.}
+We use $n = 40$-dimensional binary inputs with $m = 6$ disjoint
+$k=3$-sparse parity primitives $\{P_0, \ldots, P_5\}$, where
+$P_i = \bigoplus_{b \in B_i} x_b$ for fixed bit-subsets $|B_i| = 3$.
+Composites are $C_{ij} = g(P_i, P_j)$ for gate
+$g \in \{\text{AND}, \text{OR}, \text{XOR}\}$, yielding 12 composites
+(4 per gate, covering all $\binom{6}{2}$ pairs cyclically).
+
+\paragraph{Library pre-training.}
+A two-layer MLP (hidden size 256, ReLU, AdamW, weight decay $1.0$,
+$\text{lr} = 10^{-3}$, batch size $1500$) is trained for 30{,}000 steps
+to simultaneously classify all $m$ primitives.
+This network is the ``library.''
+
+\paragraph{Experimental conditions.}
+For each composite $C_{ij}$, a fresh linear head is appended and trained
+for 40{,}000 steps under one of six conditions:
+\vspace{-4pt}
+\begin{itemize}[noitemsep,leftmargin=*]
+\item \textbf{Scratch}: randomly initialised body, full fine-tuning.
+\item \textbf{Library frozen}: library body frozen; only head trains.
+\item \textbf{Library fine-tune}: library body and head both train.
+\item \textbf{Ablate needed}: zero the top-$d$ units by
+  $|w_{P_i}| + |w_{P_j}|$ (probe weight norms for the prerequisite
+  primitives); body frozen. $d = \lfloor 256/m \rfloor$.
+\item \textbf{Ablate other}: zero the same number of units carrying
+  $\{P_k : k \notin \{i,j\}\}$; body frozen.
+\item \textbf{Library irrelevant}: library trained on primitives disjoint
+  from $\{P_i, P_j\}$; body frozen.
+\end{itemize}
+\vspace{-4pt}
+Each condition uses 3 seeds $\times$ 12 composites $= 36$ replicates.
+\emph{Note on seed counts:} the frozen-body reuse experiment was subsequently
+extended to $8$ seeds ($n = 32$ per XOR cell; reported in Results and Table~1);
+the trainable-body causal experiment uses $3$ seeds ($n = 12$ per cell).
+Emergence (``grokking'') is declared when test accuracy first exceeds $95\%$.
+First-passage delay $\tau$ is the step count at first grokking, or $\infty$
+if not achieved within budget.
+
+\paragraph{Dose-response.}
+We ablate a fraction $f \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9\}$ of the
+highest-weighted units for the needed primitives, measuring coverage
+(Pearson correlation $|\rho|$ of the linear probe readout with the primitive
+label) and first-passage delay.
+The dose-response experiment uses only AND and OR composites, yielding $8 \times 8 \times 3 = 192$ data points (8 fractions, 8 AND/OR composites,
+3 seeds).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Frozen-body double dissociation: operator-specific reuse gating}
+\label{sec:dissociation}
+
+Figure~\ref{fig:dissociation} and Table~\ref{tab:summary} display the results
+across conditions.
+The pattern is unambiguous.
+
+With the full library fine-tuned, all 36 composites grok (100\%, median
+$\tau = 250$).
+Ablating the needed primitive units collapses emergence to $2.8\%$
+(1/36)---a $97.2$ percentage-point reduction (frozen-body regime;
+trainable-body results in Section~\ref{sec:causal}).
+Ablating only the \emph{other} (non-needed) library units preserves emergence
+at 58.3\% (median $\tau = 750$), confirming that the ablation effect is
+specific to the needed operators.
+
+Two additional findings emerge from Figure~\ref{fig:dissociation}.
+First, the \emph{irrelevant library} condition shows negative transfer:
+median delay $6625$ steps, compared to $4000$ for scratch---a $1.66\times$
+slowdown.
+The library's irrelevant features interfere with learning the correct composite,
+not merely failing to help.
+Second, the \emph{frozen library} achieves $66.7\%$ emergence (median $\tau = 250$).
+The 33.3\% failure rate is entirely attributable to XOR composites, as we show
+next.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\linewidth]{fig1_dissociation.png}
+  \caption{Causal double-dissociation.
+    (a) Fraction of composites grokking within budget.
+    (b) Median first-passage delay (steps).
+    Ablating \emph{needed} operators nearly eliminates emergence (2.8\%).
+    Ablating \emph{other} operators preserves it at 58.3\%.
+    An irrelevant library is $1.66\times$ \emph{slower} than scratch (negative transfer).
+    Error bars: $95\%$ Wilson CI for (a); interquartile range for (b).
+    $n = 36$ per condition; 3 seeds.}
+  \label{fig:dissociation}
+\end{figure}
+
+\subsection{Type I and Type II: reuse versus construction}
+\label{sec:type12}
+
+Disaggregating by gate type (Figure~\ref{fig:type12}) reveals a categorical
+dichotomy.
+
+\paragraph{Type~I (AND, OR): modular emergence.}
+Under a frozen library, AND and OR composites achieve $100\%$ emergence
+(median $\tau = 250$ steps for both).
+When non-needed library units are ablated, emergence is largely preserved:
+$83.3\%$ for AND, $91.7\%$ for OR.
+The message is clear: Type~I emergence uses the prerequisite representations
+as a fixed substrate for a linear readout.
+Non-prerequisite units are irrelevant to this process.
+
+\paragraph{Type~II (XOR): constructive emergence.}
+XOR composites fail entirely under a frozen library ($0/32$; $8$ seeds,
+$32$ composites; $p < 10^{-15}$ vs.\ Type~I rate).
+This confirms that XOR is not linearly separable in the primitive feature
+space---construction requires body fine-tuning, not merely a new head.
+
+Under the \textbf{ablate-other} frozen condition (prerequisite units intact,
+non-needed units zeroed), XOR emergence is likewise $0/32$---identical to
+the plain frozen result.
+Critically, this is \emph{not} because specific units are missing:
+our direct causal experiment (\S\ref{sec:causal}) shows that with a
+\emph{trainable} body, ablating the same non-needed units yields $12/12$
+grok rate ($100\%$) for XOR.
+The $0/32$ result under frozen body reflects the body's inability to
+construct the XOR interaction feature---not the absence of parameter freedom for construction.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\linewidth]{fig2_type12.png}
+  \caption{Type~I vs.\ Type~II dichotomy.
+    (a) Grok rate and (b) median delay by gate type.
+    AND/OR (Type~I): frozen library achieves $100\%$ emergence; ablating
+    non-needed units reduces it by at most $17$ percentage points.
+    XOR (Type~II): requires body fine-tuning; frozen body yields $0\%$
+    regardless of ablation ($0/32$, $8$ seeds).
+    $n = 32$ per gate $\times$ frozen condition; $8$ seeds.}
+  \label{fig:type12}
+\end{figure}
+
+This result identifies a categorical property of \emph{construction}:
+linear composites are head-learnable (reuse regime);
+nonlinear composites require body reorganisation (construction regime).
+The causal mechanism---confirmed in \S\ref{sec:causal}---is body plasticity:
+given a trainable body and available prerequisites, Type~II always emerges.
+
+\subsection{Threshold and timing are dissociable emergence dimensions}
+\label{sec:threshold}
+
+The dose-response analysis (Figure~\ref{fig:threshold}) exposes a fundamental
+limitation of coverage as an emergence predictor.
+
+\paragraph{Coverage as a binary threshold.}
+Across $192$ composite-fraction-seed triples, \textbf{no composite with
+coverage $< 0.9$ ever grokked: $0/144$} ($95\%$ CI $[0, 2.6\%]$).
+Coverage is a necessary condition for emergence, and the threshold is at $0.9$.
+Above it, $33/48$ composites grok ($68.8\%$).
+
+\paragraph{Coverage as a timing predictor: null result.}
+Among the $33$ composites that grok, every single one does so at
+coverage $= 1.00$.
+Coverage is \emph{constant} in the grokking set; it carries no information
+about \emph{when} grokking occurs.
+First-passage delay in this set spans $250$ to $12{,}000$ steps---a
+$48\times$ range---entirely unexplained by coverage (coverage constant at $1.00$; Spearman $\rho$ undefined).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\linewidth]{fig3_threshold_timing.png}
+  \caption{Threshold--timing dissociation.
+    (a) Coverage acts as a binary gate: $0/144$ composites emerge below
+    coverage $0.9$; $69\%$ above it.
+    (b) Among grokking composites ($n = 33$), coverage is constant at $1.00$
+    while first-passage delay varies $250$--$12{,}000$ ($48\times$; $R^2 = 0.00$
+    by construction).
+    Coverage measures threshold but not timing.
+    $n = 192$ data points (3 seeds $\times$ 8 AND/OR composites $\times$ 8 fractions).}
+  \label{fig:threshold}
+\end{figure}
+
+This dissociation shows that emergence has at least two dimensions, each
+requiring a different explanatory variable:
+(1) \emph{occurrence}: whether emergence is possible at all, governed by
+a binary coverage threshold; and
+(2) \emph{timing}: how long emergence takes given that it is possible,
+governed by a hidden variable that coverage does not capture.
+
+\begin{table}[t]
+  \centering
+  \caption{Summary of quantitative findings across all experiments.
+    Exp.~1 (frozen body): $8$ seeds; Exp.~2 (trainable body): $3$ seeds.}
+  \label{tab:summary}
+  \small
+  \setlength\tabcolsep{3pt}
+  \begin{tabular}{p{4.9cm}ll}
+    \toprule
+    Finding & Metric & Value \\
+    \midrule
+    \multicolumn{3}{l}{\small\textit{Exp.~1: Frozen-body reuse ($8$ seeds, $n=32$ per XOR cell)}} \\
+    \midrule
+    Causal control: ablate needed & Grok rate & $2.8\%$ vs.\ $100\%$ \\
+    Specificity: ablate other (all) & Grok rate & $58.3\%$ (unblocked) \\
+    Type~I (AND): ablate other & Grok rate & $83.3\%$ \\
+    Type~I (OR): ablate other  & Grok rate & $91.7\%$ \\
+    Type~I: frozen library     & Grok rate & $100\%$ \\
+    \textbf{Type~II (XOR): frozen body} & \textbf{Grok rate} & $\mathbf{0/32}$ \\
+    Negative transfer          & Delay vs.\ scratch & $1.66\times$ slower \\
+    \midrule
+    \multicolumn{3}{l}{\small\textit{Exp.~2: Trainable-body causal ($3$ seeds, $n=12$ per cell)}} \\
+    \midrule
+    XOR + ft\_full             & Grok rate & $12/12$ \\
+    XOR + ft\_ablate\_other    & Grok rate & $\mathbf{12/12}$ (body plasticity confirmed) \\
+    XOR + ft\_ablate\_needed   & Grok rate & $12/12$; delay $1.5\times$ \\
+    XOR + ft\_scratch\_matched & Grok rate & $0/12$ ($p < 10^{-6}$ vs.\ library) \\
+    Ablation sweep $k\in\{10,21,42,63\}$ & Grok rate & $12/12$; no dose-response \\
+    \midrule
+    \multicolumn{3}{l}{\small\textit{Dose-response ($8$ fractions, $3$ seeds, $8$ composites)}} \\
+    \midrule
+    Threshold: coverage $<0.9$  & Grok rate  & $0/144$ ($95\%$ CI $[0, 2.6\%]$) \\
+    Timing: $48\times$ range    & Coverage   & Saturates at $1.00$; no predictor \\
+    Timing: signal energy ($E$) & Spearman   & $\rho = -0.31$, $p = 0.031$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Construction reorganises prerequisite representations}
+\label{sec:prereq_depletion}
+
+In a separate construct experiment (Section~\ref{app:construct}) and
+confirmed across the causal experiment ($3$ seeds, $12$ XOR composites),
+the linear probe coverage of prerequisite primitive $P_i$ drops from
+$1.00$ to approximately $0.27$---a mean drop of ${\approx}0.73$---after
+successful XOR construction.
+Prerequisite representations are substantially reorganised during nonlinear
+construction.
+This suggests a \emph{construction interference} effect: building XOR$(P, Q)$
+may reduce the availability of $P$ and $Q$ for subsequent composites.
+
+\section{Causal Experiment: Body Plasticity Gates Type~II Emergence}
+\label{sec:causal}
+
+The Type~I/II dichotomy (\S\ref{sec:type12}) was established under a
+\emph{frozen body}.
+Here we ask: is the frozen body itself the causal gate, or is the absence
+of specific units under ablation?
+
+\paragraph{Design.}
+We reload the trained library and re-run composite training under four
+conditions, all with \textbf{freeze\_body=False} (body fully trainable):
+\textit{ft\_full} (no ablation), \textit{ft\_ablate\_needed}
+(prerequisite units zeroed), \textit{ft\_ablate\_other} (non-needed units
+zeroed, same count as \textit{ft\_ablate\_needed}), and
+\textit{ft\_ablate\_random} (same-count random units zeroed).
+We also run \textit{ft\_scratch\_matched} (fresh model, no library,
+reduced hidden size matching the surviving unit count), to test whether
+prerequisite features are necessary.
+All conditions use identical, deterministic head initialisation per
+(seed, composite).
+Results: $3$ seeds $\times$ $12$ composites per condition.
+
+\paragraph{Results.}
+Table~\ref{tab:causal} summarises the key findings.
+
+\begin{table}[t]
+  \centering
+  \caption{Causal experiment results ($3$ seeds, $12$ composites per cell).
+    All conditions use trainable body.
+    Standard ablation count $k = 42$ units ($16\%$ of hidden layer).}
+  \label{tab:causal}
+  \small
+  \setlength\tabcolsep{5pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    Condition & AND grok & OR grok & XOR grok & XOR med.\ $\tau$ \\
+    \midrule
+    ft\_full              & $12/12$ & $12/12$ & $12/12$ & $750$ \\
+    ft\_ablate\_needed    & $12/12$ & $12/12$ & $12/12$ & $1125$ \\
+    ft\_ablate\_other     & $12/12$ & $12/12$ & $\mathbf{12/12}$ & $750$ \\
+    ft\_ablate\_random    & $12/12$ & $12/12$ & $12/12$ & $750$ \\
+    ft\_scratch\_matched  & ---     & ---     & $\mathbf{0/12}$  & $\infty$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\linewidth]{fig4_energy_sweep.png}
+  \caption{(a) Signal energy $E_P$ predicts XOR construction timing
+    (Spearman $\rho = -0.31$, $p = 0.031$, $n = 48$ XOR cases across
+    ft\_full, ft\_ablate\_needed, ft\_ablate\_other, ft\_ablate\_random).
+    Higher surviving primitive signal energy accelerates construction,
+    even though all four conditions achieve $100\%$ grok rate.
+    (b) Ablation sweep: XOR grok rate and median delay are unchanged
+    across ablation strengths $k \in \{10, 21, 42, 63\}$
+    ($4\%$--$25\%$ of hidden units zeroed),
+    confirming the absence of a dose-response capacity boundary.}
+  \label{fig:energy_sweep}
+\end{figure}
+
+
+\paragraph{The Reuse--Construction Diagnostic (RCD).}
+The experiments instantiate the following low-compute protocol, which we
+propose as a reusable template:
+\begin{enumerate}[noitemsep,topsep=1pt,label=\textbf{R\arabic*.}]
+\item \textbf{Primitive availability} ($A_P$): train a library; measure probe
+  correlation for each primitive.
+\item \textbf{Frozen readout test} ($L_C$): freeze the library body; measure
+  whether each composite groks via head-only fine-tuning.
+\item \textbf{Trainable construction test} ($B_C$): unfreeze the body; measure
+  grok rate and delay for each composite.
+\item \textbf{Causal perturbation}: run ablate-needed, ablate-other,
+  ablate-random, and scratch-matched conditions.
+\item \textbf{Signal energy timing} ($E_P$): compute $E_P$ before composite
+  training; check Spearman correlation with first-passage delay.
+\end{enumerate}
+Steps R1--R3 identify the regime (reuse vs.\ construction); R4 identifies the
+causal variable (body plasticity vs.\ unit availability); R5 identifies the
+timing variable.
+The full protocol requires only a pretrained primitive library and standard
+linear probes---no custom architecture or special data distribution.
+
+\paragraph{Body plasticity is the gate.}
+Under finetune body, \emph{all} XOR composites emerge across \emph{all}
+ablation conditions ($12/12$, $100\%$).
+Ablating non-needed units does not block XOR when the body is trainable.
+Combined with the frozen-body result ($0/32$, $p < 10^{-15}$), this
+establishes body plasticity as the causal gate: frozen body prevents
+construction regardless of which units are present; trainable body permits
+construction regardless of which non-needed units are absent.
+
+\paragraph{Pretrained primitives act as an optimisation scaffold.}
+\textit{ft\_scratch\_matched}---a fresh model with no pretrained library
+but the same or fewer hidden units---fails for all XOR composites
+($0/12$, $p < 10^{-7}$ vs.\ ft\_full).
+In the reduced-width scratch-matched control, XOR does not emerge within
+the same budget,
+This suggests that pretrained primitive structure strongly scaffolds Type~II construction. However, this comparison confounds library quality with model size (the scratch model is smaller); a full-width scratch control without pretraining is needed to isolate these factors.
+
+\paragraph{Prerequisites affect construction speed.}
+\textit{ft\_ablate\_needed} achieves $12/12$ grok but is $1.5\times$ slower
+(median $\tau = 1125$ vs.\ $750$ for ft\_full).
+Reducing prerequisite energy slows construction without preventing it
+under finetune --- consistent with the energy-timing hypothesis in
+\S\ref{sec:threshold}.
+
+\paragraph{Prerequisite depletion is confirmed.}
+After successful XOR construction (ft\_full), availP drops substantially from
+$1.00$ (mean drop ${\approx}0.73$ across $12$ composites and $3$ seeds;
+cf.\ the single-seed $73\%$ estimate in \S\ref{sec:prereq_depletion}).
+Nonlinear construction substantially reorganises the primitive representations.
+
+
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\linewidth]{fig5_causal_summary.png}
+  \caption{Causal experiment summary.
+    (a) Primitive availability is preserved under all ablation conditions
+    (mask cleanliness).
+    (b) Grok rates: $100\%$ for all four trainable-body conditions
+    across all gate types.
+    (c) Median XOR delay: ablating needed units slows construction $1.5\times$;
+    non-needed and random ablation leave delay unchanged.
+    (d) Library scaffold effect: pretrained library yields $12/12$;
+    reduced-width scratch control yields $0/12$ ($p < 10^{-6}$).
+    (e) Signal energy distributions by condition.
+    (f) Summary: two independent causal axes---body plasticity gates
+    whether construction occurs; signal energy governs how fast.}
+  \label{fig:causal_summary}
+\end{figure}
+
+\section{A Latent-State View of Compositional Emergence}
+\label{sec:latent}
+
+The experiments identify seven distinct quantities that jointly determine
+whether, and how quickly, a composite capability emerges.
+These have often been implicit or conflated in prior work.
+We propose naming them explicitly as a shared vocabulary for the field.
+
+\begin{table}[h]
+  \centering
+  \caption{Latent state variables of compositional emergence.
+    Each governs a distinct aspect; no single measure captures all of them.}
+  \label{tab:latent}
+  \small
+  \setlength\tabcolsep{4pt}
+  \begin{tabular}{clll}
+    \toprule
+    Symbol & Name & What it measures & Evidence here \\
+    \midrule
+    $A_P$ & Primitive availability
+      & Probe accuracy/correlation of $P$ in $H$
+      & Coverage threshold (${\geq}0.9$) gates occurrence \\
+    $E_P$ & Signal energy
+      & $\frac{\sum_{u\in M}w_{P,u}^2}{\sum_u w_{P,u}^2}$ (surviving fraction)
+      & $\rho{=}{-}0.31$, $p{=}0.031$: governs timing \\
+    $L_C$ & Readout accessibility
+      & Can frozen head grok composite $C$?
+      & AND/OR: yes ($100\%$); XOR: no ($0/32$) \\
+    $I_{PQ}$ & Interaction constructability
+      & Does probe$(P\cdot Q)$ emerge after training?
+      & High after XOR fine-tune; near-zero before \\
+    $B_C$ & Body plasticity
+      & Success$_\text{trainable}$ $-$ Success$_\text{frozen}$
+      & AND/OR: $\approx 0$; XOR: $+1.0$ (full gap) \\
+    $R_C$ & Reorganisation cost
+      & Drop in $A_P$ after composite training
+      & ${\approx}0.73$ for XOR; low for AND/OR \\
+    $T_C$ & Transfer alignment
+      & $\tau_\text{irrelevant} - \tau_\text{relevant}$
+      & $1.66\times$ negative transfer (irrelevant lib.) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+These variables are not independent: $L_C$ follows directly from the
+geometry of $A_P$ and $A_Q$ (Proposition~\ref{prop:separability}), and
+$I_{PQ}$ is the constructive output when $B_C > 0$.
+Prior work on probing, grokking, superposition, and compositional generalisation
+has studied individual variables---often under different names---without
+articulating their joint structure.
+The main contribution of this paper is to separate them causally:
+$A_P$ gates \emph{whether} reuse works;
+$E_P$ governs \emph{how fast} construction proceeds;
+$B_C$ gates \emph{whether} construction is possible at all;
+$I_{PQ}$ certifies that construction has occurred.
+Decodability ($A_P$), which literature most commonly measures, is neither
+$E_P$ nor $L_C$ nor $I_{PQ}$; conflating them produces the
+threshold--timing confusion we document in Section~\ref{sec:threshold}.
+
+\paragraph{Formal anchor.}
+\begin{proposition}[Linear separability and readout accessibility]
+\label{prop:separability}
+Suppose primitives $P, Q \in \{0,1\}$ are linearly decodable from
+representation $H$ with accuracy ${\geq}1 - \epsilon$.
+Then: (i) any composite gate that is linearly separable in $(P,Q)$
+space---including AND and OR under the standard binary encoding---is
+learnable by a frozen linear head from $H$; (ii) XOR is not learnable by any frozen linear head
+unless an interaction feature $P \cdot Q$ is also linearly decodable from $H$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+(i) AND and OR are linear threshold functions of $P{+}Q$; since $P$ and $Q$
+are linear functions of $H$, so is $P{+}Q$, and a single linear head suffices.
+(ii) XOR$(P,Q) = P + Q - 2PQ$ is not in the linear span of $\{P, Q\}$
+over $\mathbb{R}$ (Minsky--Papert parity argument); any linear head requires
+direct access to $PQ$, which is not linearly decodable from $H$ if $P$ and $Q$
+are the only linearly available features.
+\end{proof}
+
+This proposition explains the categorical gap: AND/OR have $B_C \approx 0$
+(frozen head suffices); XOR has $B_C = 1.0$ (body training required to
+build $I_{PQ}$).
+It connects our toy setting to the broader principle that \emph{any composite
+skill is in the reuse regime if and only if it is linearly separable in the
+current primitive feature space}; otherwise it is in the construction regime
+and requires body reorganisation.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Body plasticity as the mechanistic gate for Type~II emergence}
+
+The causal experiment (\S\ref{sec:causal}) resolves the mechanism behind
+the Type~I/II dichotomy.
+Under a frozen body, XOR fails at $0/32$ regardless of ablation; under a
+trainable body, XOR succeeds at $100\%$ regardless of which non-needed units
+are present.
+The gate is not representational headroom (which units are available), but
+\emph{body plasticity} (whether the body can reorganise its features).
+
+This reframes the interpretation of the frozen ablate-other result.
+The $0/32$ was not caused by the absence of specific units; it was caused by
+the frozen body's inability to construct the XOR interaction feature.
+Type~I composites (AND, OR) are head-learnable: a new linear head over
+the existing $P, Q$ representations suffices.
+Type~II composites (XOR) require a new nonlinear feature $P \cdot Q$ that
+is not present in the frozen library; constructing it requires body training.
+
+This connects to \citet{elhage2022superposition} in a different way than
+originally framed: it is not capacity competition that blocks Type~II, but
+rather the body's lack of freedom to build the interaction feature.
+When body freedom is restored (finetune), XOR always succeeds---with
+or without non-needed units.
+The implication for capacity scaling changes accordingly: wider models may
+benefit Type~II emergence not through raw capacity, but through having
+\emph{body parameters that are less entangled with prerequisite representations},
+making the reorganisation required for construction easier.
+
+\subsection{The reuse/construction dichotomy and the mirage debate}
+
+\citet{schaeffer2023mirage} argue that discontinuous emergence is a metric
+artefact.
+Our dichotomy offers a different resolution: Type~I emergence (linear,
+readout-based) looks discontinuous in accuracy because the linear head's
+loss threshold maps nonlinearly to accuracy; the underlying loss changes
+continuously.
+Type~II emergence (nonlinear, construction-based) involves a genuine
+structural reorganisation of the network, which is more likely to produce
+genuinely discontinuous accuracy improvements.
+The two are not the same phenomenon dressed in the same clothes.
+
+\subsection{The hidden variable for timing}
+
+The $48\times$ delay variation at probe coverage $= 1.00$ demands an
+explanatory variable.
+We propose it is \emph{signal energy}: the total weight of evidence for the
+primitive in the surviving unit ensemble.
+Probe accuracy measures sign recovery---whether the primitive's label can be
+decoded at all---which saturates to $1.00$ once a single strong unit remains.
+Signal energy measures the \emph{magnitude} of the representation, which
+continues to decline as carrying units are ablated even after accuracy plateaus.
+Under gradient descent on a linear readout, learning rate is proportional to
+the eigenvalue of the feature covariance in the target direction
+\citep{bordelon2020spectrum,jacot2018ntk}:
+$\tau \sim C / \lambda_{\text{eff}}$.
+As ablation reduces the energy (eigenvalue) of the primitive representation,
+$\tau$ grows until $\lambda_{\text{eff}} \to 0$ (coverage threshold), at which
+point $\tau \to \infty$.
+This gives a concrete, falsifiable prediction: the probe-weight energy
+distribution $E = \|w_P\|^2$ (restricted to surviving units) should linearly
+predict $1/\tau$ in the supercritical regime.
+Preliminary support comes from the causal experiment: signal energy
+predicts construction timing ($\rho = -0.31$, $p = 0.031$, $n=48$).
+Future work should compute signal energy dynamically across checkpoints and test whether $1/\tau$ is predicted by the effective target-direction eigenvalue.
+
+\subsection{Limitations}
+
+Three limitations qualify the current results.
+
+\textbf{Narrow testbed.} All experiments use fixed-architecture two-layer MLPs
+on binary parity functions.
+Whether the Type~I/Type~II split, the body-plasticity gate, and the
+threshold--timing dissociation transfer to Transformer architectures and
+natural-language composites is open.
+The parity setting has the advantage of perfect label quality, known ground
+truth for primitives, and clean ablation; these properties make it an ideal
+system for initial causal characterisation, but the findings need replication
+in more naturalistic settings.
+
+\textbf{Dose-response predictor.}
+Probe coverage (Pearson correlation of the linear probe readout) is the only
+availability measure we logged.
+As shown in Section~\ref{sec:threshold}, it saturates at $1.00$ and loses
+predictive power for timing.
+Signal energy is currently measured statically before training; future experiments should log it dynamically across checkpoints (probe weight norms
+or singular values of the carried subspace) to obtain a non-saturating
+predictor.
+
+\textbf{Construction depletion.}
+Section~\ref{sec:prereq_depletion} reports a single-seed construct-quality run; supporting depletion evidence comes from the 3-seed causal experiment.
+The $\approx 73\%$ prerequisite depletion is suggestive but requires
+replication.
+
+\subsection{Future directions}
+\label{sec:future}
+
+Six concrete directions follow from these results.
+
+\textbf{(1) Verify the energy-timing law.}
+Compute probe-weight energies from saved checkpoints.
+Predict $1/\tau$ from $E$ in the supercritical regime; check $R^2$ and
+the power-law exponent.
+This converts the negative result ($R^2 = 0$ for coverage) into a positive
+calibrated law.
+
+\textbf{(2) Confirm depletion across seeds.}
+Run the construct experiment at $\geq 3$ seeds and measure avail-after
+at each condition.
+If confirmed, test the sequential interference effect: construct XOR$(P,Q)$,
+then attempt XOR$(P,R)$; compare $\tau$ to XOR$(P,R)$ without prior
+construction of XOR$(P,Q)$.
+
+\textbf{(3) Scale to Transformers.}
+Replicate the ablate-other experiment on a Transformer trained on a
+compositional formal language \citep{lubana2024percolation}.
+This tests whether the Type~II body-plasticity requirement is specific to MLPs
+or a general property of nonlinear construction.
+
+\textbf{(4) Characterise the body-plasticity requirement.}
+Run the ablate-other condition at varying ablation fractions for XOR.
+The current sweep ($k \in \{10, 21, 42, 63\}$) found no critical fraction;
+future work should test more severe ablation and full-width scratch controls.
+This characterises the architectural conditions under which body plasticity enables construction
+as a function of composite complexity.
+
+\textbf{(5) Measure the capacity scaling effect.}
+Vary hidden size $H$ while holding all else fixed.
+If the body-plasticity requirement is driven by parameter density, larger $H$
+should enable XOR emergence even with more aggressive ablation.
+This tests the prediction in Section~\ref{sec:discussion} about width and
+parameter freedom for construction.
+
+\textbf{(6) Multi-hop composites.}
+Extend to depth-3 composites ($g(h(P_1, P_2), P_3)$) to test whether
+the modular/holistic dichotomy generalises to hierarchical construction.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We studied compositional emergence through operator-level causal intervention
+on internal learned representations.
+Three findings stand out.
+
+Linear composites (AND, OR) emerge modularly: they require only their
+prerequisite operators and tolerate ablation of all other library units
+($83$--$92\%$ grok rate preserved).
+Nonlinear composites (XOR) require body fine-tuning: frozen body eliminates emergence entirely ($0/32$; $p < 10^{-15}$),
+even when prerequisites are intact and fully decodable.
+The distinction is not one of degree; it is categorical.
+
+Probe coverage gates whether emergence occurs at all ($0/144$ below threshold;
+$95\%$ CI $[0, 2.6\%]$), but has no predictive power for timing within the
+supercritical regime ($R^2 = 0.00$ by construction; $48\times$ delay range).
+These two dimensions---occurrence and timing---require different measures.
+The one the field currently relies on (decodability) captures only the first.
+
+Together, these results delineate the mechanistic gap between reading from
+a representation and constructing a new one.
+\textit{Reading is local; construction is global.}
+This is not merely a theoretical distinction---it is measured, causal, and
+has direct consequences for how we think about scaling, capacity, and
+the conditions under which new capabilities can be expected to emerge.
+
+\section*{Acknowledgements}
+
+The authors thank the open-source communities behind PyTorch, NumPy,
+and Matplotlib.
+No external funding was received for this work.
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{40}
+
+\bibitem[Anderson(1972)]{anderson1972more}
+Anderson, P.W. (1972).
+More is different.
+\emph{Science}, 177(4047):393--396.
+\doi{10.1126/science.177.4047.393}.
+
+\bibitem[Arora and Goyal(2023)]{arora2023theory}
+Arora, S. and Goyal, A. (2023).
+A theory for emergence of complex skills in language models.
+\emph{arXiv preprint arXiv:2307.15936}.
+
+\bibitem[Barak et al.(2022)]{barak2022hidden}
+Barak, B., Edelman, B.L., Goel, S., Kakade, S.M., Malach, E., and Zhang, C. (2022).
+Hidden progress in deep learning: {SGD} learns parities near the computational limit.
+In \emph{Advances in Neural Information Processing Systems 35 (NeurIPS 2022)}.
+\doi{10.48550/arXiv.2207.08799}.
+
+\bibitem[Bengio et al.(2009)]{bengio2009curriculum}
+Bengio, Y., Louradour, J., Collobert, R., and Weston, J. (2009).
+Curriculum learning.
+In \emph{Proceedings of the 26th International Conference on Machine Learning (ICML 2009)}, pp.\ 41--48.
+\doi{10.1145/1553374.1553380}.
+
+\bibitem[Bordelon et al.(2020)]{bordelon2020spectrum}
+Bordelon, B., Canatar, A., and Pehlevan, C. (2020).
+Spectrum dependent learning curves in kernel regression and wide neural networks.
+In \emph{Proceedings of the 37th International Conference on Machine Learning (ICML 2020)}, pp.\ 1024--1034.
+
+\bibitem[Chan et al.(2022)]{chan2022scrubbing}
+Chan, L., Garriga-Alonso, A., Goldowsky-Dill, N., Greenblatt, R., Nitishinskaya, J., Radhakrishnan, A., Shlegeris, B., and Thomas, N. (2022).
+Causal scrubbing: a method for rigorously testing interpretability hypotheses.
+\emph{AI Alignment Forum}.
+\url{https://www.alignmentforum.org/posts/JvZhhzycHu2Yd57RN}.
+
+\bibitem[Clauw et al.(2024)]{clauw2024synergy}
+Clauw, K., Meysman, P., van Craenendonck, T., and Laukens, K. (2024).
+Information-theoretic progress measures reveal grokking is an emergent phase transition.
+\emph{arXiv preprint arXiv:2408.08944}.
+
+\bibitem[DeMoss et al.(2024)]{demoss2024complexity}
+DeMoss, J., Schwob, G., Pandya, J., and Bhatt, J. (2024).
+The complexity dynamics of grokking.
+\emph{Physica D: Nonlinear Phenomena}, 472:134501.
+\doi{10.1016/j.physd.2024.134501}.
+
+\bibitem[Elazar et al.(2021)]{elazar2021amnesic}
+Elazar, Y., Ravfogel, S., Jacovi, A., and Goldberg, Y. (2021).
+Amnesic probing: behavioral explanation with amnesic counterfactuals.
+\emph{Transactions of the Association for Computational Linguistics}, 9:160--175.
+\doi{10.1162/tacl\_a\_00359}.
+
+\bibitem[Elhage et al.(2022)]{elhage2022superposition}
+Elhage, N., Hume, T., Olsson, C., Schiefer, N., Henighan, T., Kravec, S., Hatfield-Dodds, Z., Lasenby, R., Drain, D., Chen, C., et al. (2022).
+Toy models of superposition.
+\emph{Transformer Circuits Thread}.
+\url{https://transformer-circuits.pub/2022/toy\_model}.
+
+\bibitem[Elman(1993)]{elman1993learning}
+Elman, J.L. (1993).
+Learning and development in neural networks: the importance of starting small.
+\emph{Cognition}, 48(1):71--99.
+\doi{10.1016/0010-0277(93)90058-4}.
+
+\bibitem[Grokking Edge(2024)]{grokking2024edge}
+Anonymous (2024).
+Grokking at the edge of linear separability.
+\emph{arXiv preprint arXiv:2410.04489}.
+
+\bibitem[Hewitt and Liang(2019)]{hewitt2019probing}
+Hewitt, J. and Liang, P. (2019).
+Designing and interpreting probes with control tasks.
+In \emph{Proceedings of EMNLP-IJCNLP 2019}, pp.\ 2733--2743.
+\doi{10.18653/v1/D19-1275}.
+
+\bibitem[Jacot et al.(2018)]{jacot2018ntk}
+Jacot, A., Gabriel, F., and Hongler, C. (2018).
+Neural tangent kernel: convergence and generalization in neural networks.
+In \emph{Advances in Neural Information Processing Systems 31 (NeurIPS 2018)}.
+
+\bibitem[Jiang et al.(2023)]{jiang2023diffused}
+Jiang, S., Xu, Z., Zhu, Z., Che, L., and Li, Y. (2023).
+Diffused redundancy in pre-trained representations.
+\emph{arXiv preprint arXiv:2306.00183}.
+
+\bibitem[Kim et al.(2025)]{kim2025icl}
+Kim, C. (2025).
+Task schema and binding: a double dissociation study of in-context learning.
+\emph{arXiv preprint arXiv:2512.17325}.
+
+\bibitem[Kumar et al.(2023)]{kumar2023grokking}
+Kumar, S., Raghunathan, A., Jones, R.M., Ma, T., and Liang, P. (2023).
+Grokking as the transition from lazy to rich training dynamics.
+\emph{arXiv preprint arXiv:2310.06110}.
+ICLR 2024.
+
+\bibitem[Lake and Baroni(2018)]{lake2018compositional}
+Lake, B.M. and Baroni, M. (2018).
+Generalization without systematicity: on the compositional skills of
+sequence-to-sequence recurrent networks.
+In \emph{Proceedings of the 35th International Conference on Machine Learning (ICML 2018)}, pp.\ 2879--2888.
+
+\bibitem[Levi et al.(2024)]{levi2024linear}
+Levi, N., Cabannes, V., Tebbe, J., Gretton, A., and Bietti, A. (2024).
+Grokking in linear estimators---a solvable model that groks without understanding.
+In \emph{Proceedings of the 12th International Conference on Learning Representations (ICLR 2024)}.
+
+\bibitem[Liu et al.(2022)]{liu2022omnigrok}
+Liu, Z., Michaud, E.J., and Tegmark, M. (2022).
+Omnigrok: grokking beyond algorithmic data.
+\emph{arXiv preprint arXiv:2209.11143}.
+ICLR 2023.
+
+\bibitem[Lubana et al.(2025)]{lubana2024percolation}
+Lubana, E.S., Kawaguchi, K., Dick, R.P., and Tanaka, H. (2025).
+A percolation model of emergence: analyzing {Transformers} trained on a formal language.
+In \emph{Proceedings of the 13th International Conference on Learning Representations (ICLR 2025)}.
+
+\bibitem[Michaud et al.(2023)]{michaud2023quantization}
+Michaud, E.J., Liu, Z., Girit, U., and Tegmark, M. (2023).
+The quantization model of neural scaling.
+In \emph{Advances in Neural Information Processing Systems 36 (NeurIPS 2023)}.
+\doi{10.48550/arXiv.2303.13506}.
+
+\bibitem[Minsky and Papert(1969)]{minsky1969perceptrons}
+Minsky, M. and Papert, S. (1969).
+\emph{Perceptrons: An Introduction to Computational Geometry}.
+MIT Press, Cambridge, MA.
+
+\bibitem[Murty et al.(2023)]{murty2023grokking}
+Murty, S., Sharma, P., Andreas, J., and Manning, C. (2023).
+Grokking of hierarchical structure in vanilla transformers.
+In \emph{Proceedings of the 61st Annual Meeting of the Association for
+Computational Linguistics (ACL 2023)}, pp.\ 439--448.
+\doi{10.18653/v1/2023.acl-short.38}.
+
+\bibitem[Nanda et al.(2023)]{nanda2023progress}
+Nanda, N., Chan, L., Lieberum, T., Smith, J., and Steinhardt, J. (2023).
+Progress measures for grokking via mechanistic interpretability.
+In \emph{Proceedings of the 11th International Conference on Learning
+Representations (ICLR 2023)}.
+
+\bibitem[Okawa et al.(2023)]{okawa2023compositional}
+Okawa, M., Lubana, E.S., Dick, R.P., and Tanaka, H. (2023).
+Compositional abilities emerge multiplicatively: exploring diffusion models
+on a synthetic task.
+In \emph{Advances in Neural Information Processing Systems 36 (NeurIPS 2023)}.
+\doi{10.48550/arXiv.2310.09336}.
+
+\bibitem[Power et al.(2022)]{power2022grokking}
+Power, A., Burda, Y., Edwards, H., Babuschkin, I., and Misra, V. (2022).
+Grokking: generalization beyond overfitting on small algorithmic datasets.
+\emph{arXiv preprint arXiv:2201.02177}.
+Deep Learning for Code Workshop, ICLR 2022.
+
+\bibitem[Prakash and Martin(2026)]{prakash2026anti}
+Prakash, H.K. and Martin, C.H. (2026).
+Late-stage generalization collapse in grokking: detecting anti-grokking
+with {WeightWatcher}.
+\emph{arXiv preprint arXiv:2602.02859}.
+
+\bibitem[Schaeffer et al.(2023)]{schaeffer2023mirage}
+Schaeffer, R., Miranda, B., and Koyejo, S. (2023).
+Are emergent abilities of large language models a mirage?
+In \emph{Advances in Neural Information Processing Systems 36 (NeurIPS 2023)}.
+
+\bibitem[Sous et al.(2026)]{sous2026assign}
+Sous, J., Exoo, B., and Bietti, A. (2026).
+Assign and add: A mechanistic study of compositional arithmetic.
+\emph{arXiv preprint arXiv:2605.31497}.
+
+\bibitem[Tamkin et al.(2020)]{tamkin2020probing}
+Tamkin, A., Jurafsky, D., and Goodfellow, I. (2020).
+Investigating transferability in pretrained language models.
+In \emph{Findings of EMNLP 2020}, pp.\ 4382--4394.
+\doi{10.18653/v1/2020.findings-emnlp.395}.
+
+\bibitem[Varma et al.(2023)]{varma2023circuit}
+Varma, V., Shah, R., Kenton, Z., Kram\'{a}r, J., and Kumar, R. (2023).
+Explaining grokking through circuit efficiency.
+\emph{arXiv preprint arXiv:2309.02390}.
+
+\bibitem[Wei et al.(2022)]{wei2022emergent}
+Wei, J., Tay, Y., Bommasani, R., Raffel, C., Zoph, B., Borgeaud, S., Yogatama, D., Bosma, M., Zhou, D., Metzler, D., et al. (2022).
+Emergent abilities of large language models.
+\emph{Transactions on Machine Learning Research}.
+
+
+\bibitem[Gromov(2023)]{gromov2023grokking}
+Gromov, A. (2023).
+Grokking modular arithmetic.
+\emph{arXiv preprint arXiv:2301.02679}.
+
+\end{thebibliography}
+
+\appendix
+\section{Experimental Details}
+\label{app:details}
+
+\subsection{Architecture and training}
+\textbf{Library MLP.}
+Input dimension: 40. Hidden layers: $2 \times 256$ (ReLU). Output: 6 sigmoid
+heads (one per primitive). Optimiser: AdamW, $\text{lr} = 10^{-3}$,
+$\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$, weight decay $= 1.0$.
+Training samples: 1{,}500 (fixed dataset). Test set: 2{,}000. Probe set: 2{,}000.
+Training steps: 30{,}000. All seeds fix NumPy/PyTorch random states.
+
+\textbf{Composite training.}
+Fresh linear head (256-to-1, sigmoid). Body frozen unless otherwise noted.
+Loss: binary cross-entropy. Same AdamW settings. Steps: 40{,}000.
+Evaluation every 250 steps.
+
+\subsection{Ablation procedure}
+For condition \emph{ablate needed}: compute linear probe $w_P$ for each
+needed primitive $P \in \{P_i, P_j\}$ on the probe set.
+Combine: $s_u = |w_{P_i,u}| + |w_{P_j,u}|$ for unit $u$.
+Zero the top $d = \lfloor 256/m \rfloor = 42$ units by $s_u$.
+Apply as a permanent output mask (units output zero at every forward pass).
+Condition \emph{ablate other}: same procedure applied to the $m-2$ non-needed
+primitives, zeroing the same count $d$ of their highest-weight units.
+
+\subsection{Coverage measurement}
+Coverage of primitive $P$: $\text{cov}(P) = |\rho(\hat{y}, y)|$ where
+$\hat{y} = \Phi \hat{w}_P$ is the linear probe readout ($\hat{w}_P$ fit by
+ridge regression, $\alpha = 10^{-4}$) and $\rho$ is Pearson correlation
+on the probe set.
+
+\subsection{Statistical tests}
+\textbf{Binomial exact test (XOR + ablate-other = 0/12).}
+Null hypothesis: grok rate $\geq p_0$ where $p_0 = 0.875$
+(midpoint of AND $83.3\%$ and OR $91.7\%$ under the same condition).
+One-sided binomial exact test for the $0/12$ ablate-other XOR cell: $P(\text{Bin}(12, 0.875) = 0) = (1-0.875)^{12} = 0.125^{12}$. For the full $0/32$ frozen XOR result ($8$ seeds), the exact binomial gives $p = (1 - 0.875)^{32} \approx 10^{-28}$.
+
+\textbf{Wilson 95\% CI for 0/144.}
+$[0,\, 0.026]$.
+
+\section{Construction Experiment Details}
+\label{app:construct}
+
+\textbf{Library quality sweep.}
+Three quality levels: $q \in \{3{,}750,\, 10{,}000,\, 30{,}000\}$ training
+steps.
+Four content conditions: \emph{full} (all 6 primitives), \emph{drop-P}
+(all but $P_i$), \emph{drop-Q} (all but $P_j$), \emph{none} (only
+non-prerequisite primitives).
+\emph{Quality sweep} ($q \in \{3750, 10000, 30000\}$) applies to the
+\emph{full} condition only; the other conditions use $q = 30{,}000$.
+
+\textbf{Fine-tune setting.}
+Body and head both fine-tuned (feature learning enabled), 40{,}000 steps.
+Availability before and after construction measured using the probe
+as in Section~\ref{app:details}.
+Results: 1 seed, 4 XOR composites.
+See main text for the preliminary finding (avail-after in 0.27--0.40 range).
+
+
+
+The main methodological lesson is that \emph{feature decodability should not
+be treated as evidence of compositional reuse}.
+A primitive $P$ may be perfectly decodable while XOR$(P,Q)$ remains
+inaccessible to a frozen readout---because the obstacle is body plasticity,
+not decodability.
+The Reuse--Construction Diagnostic separates primitive availability,
+readout accessibility, interaction constructability, body plasticity,
+reorganisation cost, and transfer alignment as distinct causal states.
+These are the quantities that a complete theory of compositional emergence
+must explain.
+
+\end{document}

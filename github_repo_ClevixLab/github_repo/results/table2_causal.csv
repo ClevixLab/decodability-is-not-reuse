@@ -1,0 +1,16 @@
+gate,condition,k,n,frac,median_tau,ci_lo,ci_hi
+AND,ft_full,12,12,1.0,250.0,0.7574992425007574,1
+AND,ft_ablate_needed,12,12,1.0,250.0,0.7574992425007574,1
+AND,ft_ablate_other,12,12,1.0,250.0,0.7574992425007574,1
+AND,ft_ablate_random,12,12,1.0,250.0,0.7574992425007574,1
+AND,ft_scratch_matched,0,0,0,,0.0,0.0
+OR,ft_full,12,12,1.0,250.0,0.7574992425007574,1
+OR,ft_ablate_needed,12,12,1.0,250.0,0.7574992425007574,1
+OR,ft_ablate_other,12,12,1.0,250.0,0.7574992425007574,1
+OR,ft_ablate_random,12,12,1.0,250.0,0.7574992425007574,1
+OR,ft_scratch_matched,0,0,0,,0.0,0.0
+XOR,ft_full,12,12,1.0,750.0,0.7574992425007574,1
+XOR,ft_ablate_needed,12,12,1.0,1125.0,0.7574992425007574,1
+XOR,ft_ablate_other,12,12,1.0,750.0,0.7574992425007574,1
+XOR,ft_ablate_random,12,12,1.0,750.0,0.7574992425007574,1
+XOR,ft_scratch_matched,0,12,0.0,,0,0.2425007574992425

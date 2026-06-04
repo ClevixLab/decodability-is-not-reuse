@@ -1,0 +1,148 @@
+{
+  "AND_library_frozen": {
+    "k": 32,
+    "n": 32,
+    "frac": 1.0
+  },
+  "AND_library_ablate_needed": {
+    "k": 0,
+    "n": 32,
+    "frac": 0.0
+  },
+  "AND_library_ablate_other": {
+    "k": 25,
+    "n": 32,
+    "frac": 0.781
+  },
+  "OR_library_frozen": {
+    "k": 32,
+    "n": 32,
+    "frac": 1.0
+  },
+  "OR_library_ablate_needed": {
+    "k": 2,
+    "n": 32,
+    "frac": 0.062
+  },
+  "OR_library_ablate_other": {
+    "k": 26,
+    "n": 32,
+    "frac": 0.812
+  },
+  "XOR_library_frozen": {
+    "k": 0,
+    "n": 32,
+    "frac": 0.0
+  },
+  "XOR_library_ablate_needed": {
+    "k": 0,
+    "n": 32,
+    "frac": 0.0
+  },
+  "XOR_library_ablate_other": {
+    "k": 0,
+    "n": 32,
+    "frac": 0.0
+  },
+  "AND_ft_full": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 250.0
+  },
+  "AND_ft_ablate_needed": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 250.0
+  },
+  "AND_ft_ablate_other": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 250.0
+  },
+  "AND_ft_ablate_random": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 250.0
+  },
+  "AND_ft_scratch_matched": {
+    "k": 0,
+    "n": 0,
+    "frac": 0,
+    "median_tau": null
+  },
+  "OR_ft_full": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 250.0
+  },
+  "OR_ft_ablate_needed": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 250.0
+  },
+  "OR_ft_ablate_other": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 250.0
+  },
+  "OR_ft_ablate_random": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 250.0
+  },
+  "OR_ft_scratch_matched": {
+    "k": 0,
+    "n": 0,
+    "frac": 0,
+    "median_tau": null
+  },
+  "XOR_ft_full": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 750.0
+  },
+  "XOR_ft_ablate_needed": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 1125.0
+  },
+  "XOR_ft_ablate_other": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 750.0
+  },
+  "XOR_ft_ablate_random": {
+    "k": 12,
+    "n": 12,
+    "frac": 1.0,
+    "median_tau": 750.0
+  },
+  "XOR_ft_scratch_matched": {
+    "k": 0,
+    "n": 12,
+    "frac": 0.0,
+    "median_tau": null
+  },
+  "fisher_scratch_vs_ablate_other": 7.39602301050679e-07,
+  "coverage_n_below_0_9": 138,
+  "coverage_n_total": 186,
+  "coverage_wilson_ci_hi": 0.027083732840013083,
+  "delay_min": 250.0,
+  "delay_max": 12000.0,
+  "delay_ratio": 48.0,
+  "signal_energy_rho": -0.31150048001156266,
+  "signal_energy_p": 0.03114697990215077,
+  "signal_energy_n": 48,
+  "ablate_needed_delay_ratio": 1.5
+}
