@@ -1,0 +1,10 @@
+gate,condition,median_delay,frac_grokked,n
+AND,library_ablate_needed,inf,0.0,12
+AND,library_ablate_other,750.0,0.833,12
+AND,library_frozen,250.0,1.0,12
+OR,library_ablate_needed,inf,0.083,12
+OR,library_ablate_other,750.0,0.917,12
+OR,library_frozen,250.0,1.0,12
+XOR,library_ablate_needed,inf,0.0,12
+XOR,library_ablate_other,inf,0.0,12
+XOR,library_frozen,inf,0.0,12

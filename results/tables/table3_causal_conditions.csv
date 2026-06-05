@@ -1,0 +1,7 @@
+Condition,XOR_grokked,XOR_total,XOR_grok_rate,Median_delay,CI_lo,CI_hi,Description
+scratch,0,0,N/A,4000.0,3750.0,4500.0,scratch
+library_frozen,0,0,N/A,250.0,250.0,250.0,library_frozen
+library_finetune,0,0,N/A,250.0,250.0,250.0,library_finetune
+library_ablate_needed,0,0,N/A,inf,nan,nan,library_ablate_needed
+library_ablate_other,0,0,N/A,750.0,500.0,1000.0,library_ablate_other
+library_irrelevant,0,0,N/A,6625.0,5000.0,7000.0,library_irrelevant

@@ -1,0 +1,10 @@
+condition,gate,n_grokked,n_total,grok_rate,median_tau
+ft_full,AND,12,12,1.0,250.0
+ft_full,OR,12,12,1.0,250.0
+ft_full,XOR,11,12,0.9167,4250.0
+ft_scratch_full,AND,12,12,1.0,6250.0
+ft_scratch_full,OR,12,12,1.0,6625.0
+ft_scratch_full,XOR,0,12,0.0,
+ft_ablate_needed,AND,12,12,1.0,250.0
+ft_ablate_needed,OR,12,12,1.0,250.0
+ft_ablate_needed,XOR,12,12,1.0,3250.0

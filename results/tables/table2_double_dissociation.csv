@@ -1,0 +1,7 @@
+Experiment,Gate,Condition,N,Frac_grokked,Median_delay
+Exp A,AND,library_frozen,32,1.0,250.0
+Exp B,AND,library_frozen,12,1.0,250.0
+Exp A,OR,library_frozen,32,1.0,250.0
+Exp B,OR,library_frozen,12,1.0,250.0
+Exp A,XOR,library_frozen,32,0.0,inf
+Exp B,XOR,library_frozen,12,0.0,inf

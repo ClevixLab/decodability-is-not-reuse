@@ -1,0 +1,5 @@
+ID,Description,Conditions,Seeds,XOR_cells,n_per_condition,Source
+A,Frozen-body reuse (run182704),"library_frozen,library_finetune,library_irrelevant,scratch",8,32,32,data/exp_A/
+B,Trainable-body causal (run114009),"ft_full,ft_ablate_needed,ft_ablate_other,ft_irrelevant,ft_scratch_matched",3,12,12,data/exp_B/
+C,Dose-response/coverage (run182704),8 ablation fractions × 3 seeds × 8 composites,3,48,variable,data/exp_A/doseresponse.csv
+D,Interaction timeline (run_timeline),"ft_full,ft_scratch_full,ft_ablate_needed",3,12,12,data/exp_D/

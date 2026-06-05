@@ -1,0 +1,25 @@
+{
+  "n_bits": 40,
+  "k": 3,
+  "m_primitives": 6,
+  "gates": [
+    "AND",
+    "OR",
+    "XOR"
+  ],
+  "n_composites": 12,
+  "n_train": 2000,
+  "n_test": 8000,
+  "n_probe": 4000,
+  "hidden1": 256,
+  "hidden2": 256,
+  "lr": 0.001,
+  "wd": 1.0,
+  "batch_size": 512,
+  "steps_library": 30000,
+  "steps_composite": 40000,
+  "eval_every": 250,
+  "tau": 0.95,
+  "ablate_frac": 0.164,
+  "seeds": 3
+}

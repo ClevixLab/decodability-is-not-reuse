@@ -1,0 +1,14 @@
+Gate,Condition,N,E_P_mean,E_P_std,Tau_mean,Tau_std,Spearman_rho,Spearman_p
+AND,ft_full,12,1.0,0.0,250,0,nan,nan
+AND,ft_ablate_needed,12,0.408,0.134,250,0,nan,nan
+AND,ft_ablate_other,12,0.858,0.069,250,0,nan,nan
+AND,ft_ablate_random,12,0.792,0.185,250,0,nan,nan
+OR,ft_full,12,1.0,0.0,250,0,nan,nan
+OR,ft_ablate_needed,12,0.405,0.122,250,0,nan,nan
+OR,ft_ablate_other,12,0.855,0.078,250,0,nan,nan
+OR,ft_ablate_random,12,0.834,0.068,250,0,nan,nan
+XOR,ft_full,12,1.0,0.0,854,330,nan,nan
+XOR,ft_ablate_needed,12,0.388,0.154,1417,780,-0.244,0.445
+XOR,ft_ablate_other,12,0.886,0.054,1062,778,-0.038,0.9074
+XOR,ft_ablate_random,12,0.815,0.191,1042,519,-0.105,0.746
+XOR,ALL_CONDITIONS,84,0.831,0.219,1048,649,-0.219,0.0451

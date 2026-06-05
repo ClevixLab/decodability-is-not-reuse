@@ -1,0 +1,40 @@
+{
+  "n_bits": 40,
+  "k": 3,
+  "m_primitives": 6,
+  "gates": [
+    "AND",
+    "OR",
+    "XOR"
+  ],
+  "n_composites": 12,
+  "n_train": 2000,
+  "n_test": 8000,
+  "n_probe": 4000,
+  "hidden1": 256,
+  "hidden2": 256,
+  "init_scale": 3.0,
+  "lr": 0.001,
+  "wd": 1.0,
+  "batch_size": 512,
+  "steps_library": 30000,
+  "steps_composite": 40000,
+  "eval_every": 250,
+  "tau": 0.95,
+  "ablate_frac": 0.5,
+  "ablate_mode": "frozen",
+  "probe_ridge": 1.0,
+  "checkpoint_every_evals": 8,
+  "seeds": 3,
+  "backend": "torch",
+  "out_root": "D:/Colab-local",
+  "project": "operator_reuse",
+  "conditions": [
+    "scratch",
+    "library_frozen",
+    "library_finetune",
+    "library_ablate_needed",
+    "library_ablate_other",
+    "library_irrelevant"
+  ]
+}

@@ -1,0 +1,5 @@
+Variable,Type,Description,Key_result,Interpretation
+Coverage (A_P),Threshold,Pearson |ρ| of linear probe readout with primitive label,0/144 below 0.9 (Clopper-Pearson upper=0.02),Gates whether emergence occurs; does NOT predict timing
+Signal energy (E_P),Timer (preliminary),Fraction of probe weight in top-k surviving units,"Spearman ρ=-0.219, p=0.0451, n=84, R²≈0.048","Predicts how fast construction proceeds (weak, ~5% variance)"
+A_PQ trajectory,Real-time monitor,Interaction probe availability over training,"11/11 cases A_PQ leads accuracy, p=0.0005",Construction phase detectable before performance emerges
+B_C (body plasticity),Binary gate,Body trainable (1) vs frozen (0),"XOR: 0/32 frozen, 12/12 trainable",Categorical gate for construction; does not predict timing
